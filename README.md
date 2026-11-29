@@ -59,8 +59,6 @@ Powered by systemd and unified control group hierarchy, Portable prohibits silen
 
 systemd drop-in support to configure resource limit individually.
 
-Utilisation clamping to influence kernel Energy / Capacity Aware Scheduling and schedutil frequency scaling.
-
 
 This is a rewrite of a rewrite of Portable!
 - For the legacy Go version, see `legacy-go` branch.
