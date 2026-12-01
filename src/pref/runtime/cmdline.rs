@@ -20,11 +20,8 @@ pub async fn parse(logger: crate::logger::LogSender) -> Result<super::options::R
 		.map_err(RuntimeOptsError::CmdlineError)
 		?;
 
-	match bw_bind_par::get_bwbindpar_opts() {
-		Some(v)	=> {
-			options.file_expose_intent.push(v);
-		}
-		None	=> {}
+	if let Some(v) = bw_bind_par::get_bwbindpar_opts() {
+		options.file_expose_intent.push(v);
 	};
 
 	Ok(options)
