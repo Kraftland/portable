@@ -19,9 +19,8 @@ Command line arguments (optional):
 	--share-files	-	-> Place files in sandbox's "Shared" directory
 	--share-directory	-> Share a directory using the same way
 	--quit	-	-	-> Terminate running sandbox
-	--	-	-	-> Any argument after this double dash will be passed to the application
+	--	-	-	-> Any argument after this double dash will be passed to the application. Command line arguments may be interpreted as absolute path and passed to the sandbox. See 02-file-forwarding.md.
 	--expose <orig> <dest>	-> See further doc below
-	--forward-file		-> See file forwarding documents under General/
 	--revoke-permissions	-> Revoke runtime application permissions, including Dynamic Permissions and File access
 	-h | --help	-	-> Print a simple help
 ```
