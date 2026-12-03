@@ -81,7 +81,7 @@ pub async fn get(
 		None	=> {
 			format!(
 				"Untitled application: {}",
-				&config.metadata.sandbox_id,
+				config.metadata.sandbox_id,
 			)
 		}
 	};
