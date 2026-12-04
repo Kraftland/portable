@@ -61,7 +61,7 @@ pub async fn get(
 		ret
 	};
 
-	if unknown_permissions.len() == 0 {
+	if unknown_permissions.is_empty() {
 		return Ok(
 			stored_permissions.into()
 		);

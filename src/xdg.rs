@@ -2,7 +2,7 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum XdgError {
-	#[error("Could not determine XDG dirs: invalid variable: {0:#?}")]
+	#[error("Could not determine XDG dirs: invalid variable: {0}")]
 	InvalidVar(std::env::VarError),
 
 	#[error("Could not find $HOME")]
