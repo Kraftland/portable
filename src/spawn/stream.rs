@@ -64,11 +64,34 @@ pub async fn setup(
 
 	let (reader, writer, resizer) = {
 		let fd = pty.master;
-		let file = std::fs::File::from(fd);
+
+		let file_nonblock = make_nonblock(
+			fd
+		)
+			?;
+
 		(
-			file.try_clone().map_err(StreamError::CloneFdError)?,
-			file.try_clone().map_err(StreamError::CloneFdError)?,
-			file,
+			unsafe {
+				tokio::io::unix::AsyncFd::register(
+					file_nonblock
+						.try_clone()
+						.map_err(StreamError::CloneFdError)
+						?
+				)
+				.map_err(StreamError::StdinAsyncFdRegisterError)
+				?
+			},
+			unsafe {
+				tokio::io::unix::AsyncFd::register(
+					file_nonblock
+						.try_clone()
+						.map_err(StreamError::CloneFdError)
+						?
+				)
+				.map_err(StreamError::StdinAsyncFdRegisterError)
+				?
+			},
+			file_nonblock,
 		)
 	};
 
@@ -203,41 +226,12 @@ async fn stream_resize(master_fd: std::os::fd::OwnedFd)-> Result<(), StreamError
 	}
 }
 
-async fn stream_in(file: std::fs::File) -> Result<(), StreamError> {
+async fn stream_in(async_fd: tokio::io::unix::AsyncFd<std::fs::File>) -> Result<(), StreamError> {
 	let mut buffer = [0u8; 1024];
-
-	let stdin = {
-		let raw_fd = {
-			nix::fcntl::fcntl(
-				std::io::stdin(),
-				nix::fcntl::FcntlArg::F_DUPFD(25),
-			)
-				.map_err(StreamError::StdinSetupNixError)
-				?
-		};
-
-		use std::os::fd::FromRawFd;
-
-		unsafe {
-			tokio::io::unix::AsyncFd::register(
-				make_nonblock(
-					std::os::fd::OwnedFd::from_raw_fd(
-						raw_fd
-					)
-				)
-					?
-			)
-				.map_err(StreamError::StdinAsyncFdRegisterError)
-				?
-		}
-	};
-
-	let mut tokio_file = tokio::fs::File::from_std(file);
-	use tokio::io::AsyncWriteExt;
 
 	loop {
 		match
-			stdin
+			async_fd
 			.readable()
 			.await
 			.map_err(StreamError::ConsoleIOError)
@@ -254,15 +248,28 @@ async fn stream_in(file: std::fs::File) -> Result<(), StreamError> {
 					return Ok(());
 				};
 
-				tokio_file.write(&buffer[..n])
+				let mut guard = async_fd
+					.writable()
 					.await
 					.map_err(StreamError::ConsoleIOError)
 					?;
-					tokio_file
-						.flush()
-						.await
+
+				if let Ok(v) = guard.try_io(
+					|inner| {
+						use std::io::Write;
+
+						inner.get_ref().write(
+							&buffer[..n]
+						)
+					}
+				)
+				{
+					v
 						.map_err(StreamError::ConsoleIOError)
 						?;
+				} else {
+					continue;
+				};
 			}
 			Err(_)	=> {
 				continue;
@@ -360,7 +367,8 @@ async fn raw_mode(
 }
 
 /**
-	Duplicate and make a file non-blocking.
+	Make a file non-blocking. Note that using this function on the standard input also has effect
+	on output and error.
 
 	This can be racy, for example, if the fd is closed when we did not clone it.
 
