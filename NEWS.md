@@ -18,9 +18,11 @@ Next generation of sandboxing is nigh.
 - Denied system calls would no longer spam journal
 - Removed unotify from Init to gain higher performance under load and stop journal spam introduced by problematic applications. For debugging purposes, please use `ausearch -m SECCOMP -i` instead.
 - The `/etc` directory is now isolated from the system
-- Portable is now internationalised. Some UI elements may've already been translated to your locale, while others are in progress.
-- A transparent file passthrough experience has come. File forwarding is now a capability gated behind user consent and option `privacy.file_forwarding`. When enabled and allowed, it allows for a distraction-free experience of file passthrough.
-- Applications no longer emit "Authorization required, but no authorization protocol specified" and `vulkaninfo` will not coredump when X11 is disabled.
+- Portable is now internationalised. Some UI elements may've already been translated to your locale, while others are in progress
+- A transparent file passthrough experience has come. File forwarding is now a capability gated behind user consent and option `privacy.file_forwarding`. When enabled and allowed, it allows for a distraction-free experience of file passthrough
+- Applications no longer emit "Authorization required, but no authorization protocol specified" and `vulkaninfo` will not coredump when X11 is disabled
+- Fixed a bug causing Portable to exit when processing large chunks of console output
+- Improved performance of console streaming
 
 # 20.2
 

@@ -64,11 +64,34 @@ pub async fn setup(
 
 	let (reader, writer, resizer) = {
 		let fd = pty.master;
-		let file = std::fs::File::from(fd);
+
+		let file_nonblock = make_nonblock(
+			fd
+		)
+			?;
+
 		(
-			file.try_clone().map_err(StreamError::CloneFdError)?,
-			file.try_clone().map_err(StreamError::CloneFdError)?,
-			file,
+			unsafe {
+				tokio::io::unix::AsyncFd::register(
+					file_nonblock
+						.try_clone()
+						.map_err(StreamError::CloneFdError)
+						?
+				)
+				.map_err(StreamError::PtyAsyncFdRegisterError)
+				?
+			},
+			unsafe {
+				tokio::io::unix::AsyncFd::register(
+					file_nonblock
+						.try_clone()
+						.map_err(StreamError::CloneFdError)
+						?
+				)
+				.map_err(StreamError::PtyAsyncFdRegisterError)
+				?
+			},
+			file_nonblock,
 		)
 	};
 
@@ -203,37 +226,16 @@ async fn stream_resize(master_fd: std::os::fd::OwnedFd)-> Result<(), StreamError
 	}
 }
 
-async fn stream_in(file: std::fs::File) -> Result<(), StreamError> {
+async fn stream_in(async_fd: tokio::io::unix::AsyncFd<std::fs::File>) -> Result<(), StreamError> {
 	let mut buffer = [0u8; 1024];
 
-	let stdin = {
-		let raw_fd = {
-			nix::fcntl::fcntl(
-				std::io::stdin(),
-				nix::fcntl::FcntlArg::F_DUPFD(25),
-			)
-				.map_err(StreamError::StdinSetupNixError)
-				?
-		};
-
-		use std::os::fd::FromRawFd;
-
-		unsafe {
-			tokio::io::unix::AsyncFd::register(
-				make_nonblock(
-					std::os::fd::OwnedFd::from_raw_fd(
-						raw_fd
-					)
-				)
-					?
-			)
-				.map_err(StreamError::StdinAsyncFdRegisterError)
-				?
-		}
+	let stdin = unsafe {
+		tokio::io::unix::AsyncFd::register(
+			std::io::stdin()
+		)
+			.map_err(StreamError::StdinAsyncFdRegisterError)
+			?
 	};
-
-	let mut tokio_file = tokio::fs::File::from_std(file);
-	use tokio::io::AsyncWriteExt;
 
 	loop {
 		match
@@ -248,21 +250,36 @@ async fn stream_in(file: std::fs::File) -> Result<(), StreamError> {
 			})
 		{
 			Ok(n)	=> {
-				let n = n.map_err(StreamError::ConsoleIOError)?;
+				let n = n
+					.map_err(StreamError::ConsoleIOError)
+					?;
 
 				if n == 0 {
-					return Ok(());
+					break Ok(());
 				};
 
-				tokio_file.write(&buffer[..n])
+				let mut guard = async_fd
+					.writable()
 					.await
 					.map_err(StreamError::ConsoleIOError)
 					?;
-					tokio_file
-						.flush()
-						.await
+
+				if let Ok(v) = guard.try_io(
+					|inner| {
+						use std::io::Write;
+
+						inner.get_ref().write(
+							&buffer[..n]
+						)
+					}
+				)
+				{
+					v
 						.map_err(StreamError::ConsoleIOError)
 						?;
+				} else {
+					continue;
+				};
 			}
 			Err(_)	=> {
 				continue;
@@ -272,45 +289,88 @@ async fn stream_in(file: std::fs::File) -> Result<(), StreamError> {
 }
 
 #[inline]
-fn set_title(title: &str, stdout: &mut std::io::Stdout) -> Result<(), StreamError> {
-	use std::io::Write;
+async fn stream_out(async_fd: tokio::io::unix::AsyncFd<std::fs::File>, title: String) -> Result<(), StreamError> {
+	let mut buffer = [0u8; 1024];
 
-	write!(stdout, "\x1b]0;{}\x07", title)
-		.map_err(StreamError::ConsoleIOError)
-		?;
+	let stdout = unsafe {
+		tokio::io::unix::AsyncFd::register(
+			std::io::stdout()
+		)
+			.map_err(StreamError::StdoutAsyncFdRegisterError)
+			?
+	};
 
-	stdout
-		.flush()
-		.map_err(StreamError::ConsoleIOError)
-		?;
-
-	Ok(())
-}
-
-#[inline]
-async fn stream_out(file: std::fs::File, title: String) -> Result<(), StreamError> {
-	let mut buffer = [0u8; 4096];
-	let mut stdout = std::io::stdout();
-	let mut tokio_file = tokio::fs::File::from_std(file);
-	use tokio::io::AsyncReadExt;
-	use std::io::{Write};
-
-	set_title(&title, &mut stdout)
-		?;
 	loop {
-		match tokio_file.read(&mut buffer).await {
-			Ok(0)	=> {break;}
+		match
+			async_fd
+				.readable()
+				.await
+				.map_err(StreamError::ConsoleIOError)
+				?
+				.try_io(
+					|inner| {
+						use std::io::Read;
+
+						inner
+							.get_ref()
+							.read(&mut buffer)
+					}
+				)
+		{
 			Ok(v)	=> {
-				stdout.write_all(&buffer[..v])
+				let v = v
 					.map_err(StreamError::ConsoleIOError)
 					?;
+
+				if v == 0 {
+					break;
+				}
+
+				let mut guard = stdout
+					.writable()
+					.await
+					.map_err(StreamError::ConsoleIOError)
+					?;
+
+				if let Ok(v) = guard
+					.try_io(
+						|inner| {
+							use std::io::Write;
+
+							inner
+								.get_ref()
+								.write_all(&buffer[..v])
+						}
+					)
+				{
+					v
+						.map_err(StreamError::ConsoleIOError)
+						?;
+				} else {
+					continue;
+				};
+
+				if let Ok(v) = guard
+					.try_io(
+						|inner| {
+							use std::io::Write;
+							write!(inner.get_ref(), "\x1b]0;{}\x07", title)
+								?;
+							inner.get_ref().flush()
+						}
+					)
+				{
+					v
+						.map_err(StreamError::ConsoleIOError)
+						?;
+				} else {
+					continue;
+				};
 			}
-			Err(e)	=> {
-				return Err(StreamError::ConsoleIOError(e));
+			Err(_)	=> {
+				continue;
 			}
-		};
-		set_title(&title, &mut stdout)
-			?;
+		}
 	};
 
 	/*
@@ -321,10 +381,17 @@ async fn stream_out(file: std::fs::File, title: String) -> Result<(), StreamErro
 	Ok(())
 }
 
+/**
+	Put console into RAW mode and enable async
+*/
 async fn raw_mode(
 	stop:	std::sync::Arc<crate::stop::Stop>,
 ) -> Result<(), StreamError> {
 	let stdin = std::io::stdin();
+
+	make_nonblock(&stdin)
+		?;
+
 	let mut termios = nix::sys::termios::tcgetattr(&stdin)
 		.map_err(StreamError::ObtainTermiosError)
 		?;
@@ -360,7 +427,8 @@ async fn raw_mode(
 }
 
 /**
-	Duplicate and make a file non-blocking.
+	Make a file non-blocking. Note that using this function on the standard input also has effect
+	on output and error.
 
 	This can be racy, for example, if the fd is closed when we did not clone it.
 
@@ -429,8 +497,14 @@ pub enum StreamError {
 	#[error("Could not stream standard input: error manipulating file descriptor: {0}")]
 	StdinSetupError(std::io::Error),
 
+	#[error("Could not create asynchronous pty file descriptor: {0}")]
+	PtyAsyncFdRegisterError(tokio::io::unix::AsyncFdRegisterError<std::fs::File>),
+
 	#[error("Could not create asynchronous standard input file descriptor: {0}")]
-	StdinAsyncFdRegisterError(tokio::io::unix::AsyncFdRegisterError<std::fs::File>),
+	StdinAsyncFdRegisterError(tokio::io::unix::AsyncFdRegisterError<std::io::Stdin>),
+
+	#[error("Could not create asynchronous standard output file descriptor: {0}")]
+	StdoutAsyncFdRegisterError(tokio::io::unix::AsyncFdRegisterError<std::io::Stdout>),
 
 	#[error("Could not stream standard input: error manipulating file descriptor: {0}")]
 	StdinSetupNixError(nix::Error),
