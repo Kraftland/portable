@@ -5,9 +5,7 @@
 */
 pub async fn plain_stdin(
 	_stdin_tx:		tokio::sync::broadcast::Sender<std::sync::Arc<[u8]>>,
-	stop:			std::sync::Arc<crate::stop::Stop>,
 ) {
-
 }
 
 pub async fn plain_stdout(
@@ -25,6 +23,25 @@ pub async fn plain_stdout(
 			)
 		{
 			eprintln!("Could not write to standard output: {}", e);
+		};
+	}
+}
+
+pub async fn plain_stderr(
+	mut stderr_rx:		tokio::sync::mpsc::UnboundedReceiver<std::sync::Arc<[u8]>>,
+) {
+	let mut stderr = std::io::stderr();
+
+	use std::io::Write;
+
+	while let Some(v) = stderr_rx.recv().await {
+		if let Err(e) = stderr
+			.write_all(
+				v
+					.as_ref()
+			)
+		{
+			eprintln!("Could not write to standard error: {}", e);
 		};
 	}
 }
