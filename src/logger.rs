@@ -1,6 +1,9 @@
 mod config;
 
-mod types;
+/**
+	Types defines the public ConsoleObject interface
+*/
+pub mod types;
 
 #[cfg(test)]
 mod test;
