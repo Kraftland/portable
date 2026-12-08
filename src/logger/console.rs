@@ -23,7 +23,7 @@ pub async fn run(
 	stderr_rx:		tokio::sync::mpsc::UnboundedReceiver<std::sync::Arc<[u8]>>,
 ) {
 	match console_config {
-		super::LoggingConfig::Plain { reason }			=> {
+		super::LoggingConfig::Plain				=> {
 
 		}
 		super::LoggingConfig::Console { colour: colour }	=> {}

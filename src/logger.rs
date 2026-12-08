@@ -36,9 +36,7 @@ pub enum LoggingConfig {
 	Console {
 		colour:	ColourVariant,
 	},
-	Plain {
-		reason:	config::PlainReason,
-	},
+	Plain,
 }
 
 #[derive(Debug)]
@@ -64,8 +62,7 @@ pub async fn logger (
 		fatal_fmt,
 	) = {
 		match &logging_config {
-			LoggingConfig::Plain { reason: _ }
-						=> {
+			LoggingConfig::Plain 			=> {
 				(
 					"[Debug]:",
 					"[Info]:",
@@ -73,8 +70,7 @@ pub async fn logger (
 					"[Fatal]:",
 				)
 			}
-			LoggingConfig::Console { colour }
-						=> {
+			LoggingConfig::Console { colour }	=> {
 				match colour {
 					ColourVariant::Normal	=> {
 						(
