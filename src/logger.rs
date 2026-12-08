@@ -1,5 +1,16 @@
 mod config;
 
+/**
+	The console module handles actual I/O on the console. It maintains a thread to process
+	incoming requests and broadcasts stdin.
+*/
+mod console;
+
+/**
+	Types defines the public ConsoleObject interface
+*/
+pub mod types;
+
 #[cfg(test)]
 mod test;
 
@@ -25,9 +36,7 @@ pub enum LoggingConfig {
 	Console {
 		colour:	ColourVariant,
 	},
-	Plain {
-		reason:	config::PlainReason,
-	},
+	Plain,
 }
 
 #[derive(Debug)]
@@ -53,8 +62,7 @@ pub async fn logger (
 		fatal_fmt,
 	) = {
 		match &logging_config {
-			LoggingConfig::Plain { reason: _ }
-						=> {
+			LoggingConfig::Plain 			=> {
 				(
 					"[Debug]:",
 					"[Info]:",
@@ -62,8 +70,7 @@ pub async fn logger (
 					"[Fatal]:",
 				)
 			}
-			LoggingConfig::Console { colour }
-						=> {
+			LoggingConfig::Console { colour }	=> {
 				match colour {
 					ColourVariant::Normal	=> {
 						(
