@@ -1,6 +1,12 @@
 mod config;
 
 /**
+	The console module handles actual I/O on the console. It maintains a thread to process
+	incoming requests and broadcasts stdin.
+*/
+mod console;
+
+/**
 	Types defines the public ConsoleObject interface
 */
 pub mod types;
