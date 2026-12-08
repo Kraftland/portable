@@ -1,15 +1,11 @@
 /**
 	Plain mode does not have any input to broadcast.
 
-	Just hold the sender.
+	Just hold the stdin sender.
 */
-pub async fn plain_stdin(
-	_stdin_tx:		tokio::sync::broadcast::Sender<std::sync::Arc<[u8]>>,
-) {
-}
-
 pub async fn plain_stdout(
 	mut stdout_rx:		tokio::sync::mpsc::UnboundedReceiver<std::sync::Arc<[u8]>>,
+	_stdin_tx:		tokio::sync::broadcast::Sender<std::sync::Arc<[u8]>>,
 ) {
 	let mut stdout = std::io::stdout();
 
