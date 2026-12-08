@@ -229,9 +229,26 @@ async fn stream_resize(master_fd: std::os::fd::OwnedFd)-> Result<(), StreamError
 async fn stream_in(async_fd: tokio::io::unix::AsyncFd<std::fs::File>) -> Result<(), StreamError> {
 	let mut buffer = [0u8; 1024];
 
+	/*
+		Hack: only works on Linux! Opening FD 0 again and setting O_NONBLOCK does not
+		affect the previous FD.
+
+		We don't need make_nonblock anymore with this
+	*/
+	#[cfg(target_os = "linux")]
+	let console = {
+		use std::os::unix::fs::OpenOptionsExt;
+		std::fs::OpenOptions::new()
+			.read(true)
+			.custom_flags(nix::libc::O_NONBLOCK)
+			.open("/proc/self/fd/0")
+			.map_err(StreamError::ConsoleIOError)
+			?
+	};
+
 	let stdin = unsafe {
 		tokio::io::unix::AsyncFd::register(
-			std::io::stdin()
+			console
 		)
 			.map_err(StreamError::StdinAsyncFdRegisterError)
 			?
@@ -501,7 +518,7 @@ pub enum StreamError {
 	PtyAsyncFdRegisterError(tokio::io::unix::AsyncFdRegisterError<std::fs::File>),
 
 	#[error("Could not create asynchronous standard input file descriptor: {0}")]
-	StdinAsyncFdRegisterError(tokio::io::unix::AsyncFdRegisterError<std::io::Stdin>),
+	StdinAsyncFdRegisterError(tokio::io::unix::AsyncFdRegisterError<std::fs::File>),
 
 	#[error("Could not create asynchronous standard output file descriptor: {0}")]
 	StdoutAsyncFdRegisterError(tokio::io::unix::AsyncFdRegisterError<std::io::Stdout>),
