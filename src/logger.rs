@@ -1,5 +1,7 @@
 mod config;
 
+mod types;
+
 #[cfg(test)]
 mod test;
 
