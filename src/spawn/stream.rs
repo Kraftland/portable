@@ -417,15 +417,12 @@ async fn stream_out(async_fd: tokio::io::unix::AsyncFd<std::fs::File>, title: St
 }
 
 /**
-	Put console into RAW mode and enable async
+	Put console into RAW mode
 */
 async fn raw_mode(
 	stop:	std::sync::Arc<crate::stop::Stop>,
 ) -> Result<(), StreamError> {
 	let stdin = std::io::stdin();
-
-	make_nonblock(&stdin)
-		?;
 
 	let mut termios = nix::sys::termios::tcgetattr(&stdin)
 		.map_err(StreamError::ObtainTermiosError)
