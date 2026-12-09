@@ -466,13 +466,7 @@ async fn raw_mode(
 
 	It should only be used on standard input, standard output, standard errors etc.
 */
-fn make_nonblock(fd: impl std::os::fd::AsFd) -> Result<std::fs::File, StreamError> {
-	let fd = fd
-		.as_fd()
-		.try_clone_to_owned()
-		.map_err(StreamError::StdinSetupError)
-		?;
-
+fn make_nonblock(fd: std::os::fd::OwnedFd) -> Result<std::fs::File, StreamError> {
 	//use std::os::fd::AsRawFd;
 
 	let flags = nix::fcntl::fcntl(&fd, nix::fcntl::FcntlArg::F_GETFL)
