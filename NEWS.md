@@ -23,6 +23,7 @@ Next generation of sandboxing is nigh.
 - Applications no longer emit "Authorization required, but no authorization protocol specified" and `vulkaninfo` will not coredump when X11 is disabled
 - Fixed a bug causing Portable to exit when processing large chunks of console output
 - Improved performance of console streaming
+- Fixed a bug where console can remain silent after forwarding.
 
 # 20.2
 
