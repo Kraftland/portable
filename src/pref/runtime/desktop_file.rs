@@ -125,15 +125,12 @@ pub async fn get(
 			?
 	};
 
-	Ok(
-		freedesktop_desktop_entry::DesktopEntry::from_str(
-			stub_desktop_file_path,
-			stub_file_content.as_str(),
-			None::<&[&str]>,
-		)
-			.map_err(InstallDesktopFileError::ParseError)
-			?
+	freedesktop_desktop_entry::DesktopEntry::from_str(
+		stub_desktop_file_path,
+		stub_file_content.as_str(),
+		None::<&[&str]>,
 	)
+		.map_err(InstallDesktopFileError::ParseError)
 }
 
 async fn generate_file_content(app_id: &str) -> String {
