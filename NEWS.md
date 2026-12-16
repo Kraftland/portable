@@ -1,13 +1,21 @@
-# Dev
+# 21.0: Opuntia
 
-Next generation of sandboxing is nigh.
+Next generation of sandbox is nigh.
+
+Release 21.0 brings localised User Interface to Portable. An all-new Dynamic Permission system further advances into a zero-trust nature, while being even more user friendly. It also brings improved performance, bug fixes, isolated system directory and enhanced console streaming.
+
+The Dynamic Permissions feature allows packagers to define every permission beforehand and let the user to _authorise_. It enables precise adjustments to static permissions. Allowing the user to use a sandboxed application without pre-defined permissions. It is essentially a layer of filter on the configuration. The persistent nature reduces interruption to the smallest extent, while also detecting a change in permissions for the user to audit. Important permissions are selected by default, but the user has freedom to disable any of them. It is integrated into the Inter Process Communications system of Portable, and resets when the user invoke `--revoke-permissions` on the application.
+
+We believe in a secure and private future. This belief drives a continuing development of the Portable Sandbox.
 
 ## Notable Improvements
-- `--expose` or `--file-forwarding` will not ask for permission again if approved previously.
+- `--expose` will not ask for permission again if approved previously
+- Further hardened /sys access using landlock
+- Init now notifies systemd when shutting down
 - PID 1 now fails loudly when something horribly happens
 - It is now not possible for application to overwrite certain control group interfaces
 - Portable now requires user consent to use static permissions, see blog post for more detail: https://blog.kimiblock.top/2026/09/30/dynamic-versus-static/
-- The Display Name property has been removed in Portable 22. Portable now retrieves localised `Name` property in applications' desktop file.
+- The Display Name property has been removed in Portable 22. Portable now retrieves localised `Name` property in applications' desktop file
 - When running inside a console, window title will be dynamically updated to prevent mis-identification between sandboxes.
 - Offloaded formatting to a dedicated logging thread. Portable starts up faster.
 - Rewritten the GPU subsystem to make it more efficient
@@ -25,6 +33,150 @@ Next generation of sandboxing is nigh.
 - Improved performance of console streaming
 - Fixed a bug where console can remain silent after forwarding
 - Fixed a bug where console may output corrupted data
+
+## Internal Changes
+
+### Daemon
+* systemd: implement other ActiveState s by @Kimiblock in https://github.com/Kraftland/portable/pull/1318
+* permission_store: implement the set_permission method by @Kimiblock in https://github.com/Kraftland/portable/pull/1319
+* permission store: implement the get permission method by @Kimiblock in https://github.com/Kraftland/portable/pull/1320
+* permission store: implement the get() function for expose by @Kimiblock in https://github.com/Kraftland/portable/pull/1321
+* permission store: don't return error on non-existent permission by @Kimiblock in https://github.com/Kraftland/portable/pull/1322
+* permission store: implement update for expose by @Kimiblock in https://github.com/Kraftland/portable/pull/1323
+* user subsystem: implement permission matching by @Kimiblock in https://github.com/Kraftland/portable/pull/1324
+* user subsystem: implement validate_stored_permission for expose module by @Kimiblock in https://github.com/Kraftland/portable/pull/1325
+* expose: use the PermissionStore system by @Kimiblock in https://github.com/Kraftland/portable/pull/1326
+* update NEWS by @Kimiblock in https://github.com/Kraftland/portable/pull/1329
+* workflow: fix typo in a step by @Kimiblock in https://github.com/Kraftland/portable/pull/1330
+* update Init by @Kimiblock in https://github.com/Kraftland/portable/pull/1332
+* update Init by @Kimiblock in https://github.com/Kraftland/portable/pull/1333
+* fix DualSense in Lockdown mode by @Kimiblock in https://github.com/Kraftland/portable/pull/1337
+* workflows: update hostOS by @Kimiblock in https://github.com/Kraftland/portable/pull/1339
+* Epic: strip out the Config module and implement permission storage by @Kimiblock in https://github.com/Kraftland/portable/pull/1334
+* stop: remove redundant fields by @Kimiblock in https://github.com/Kraftland/portable/pull/1340
+* general fixes by @Kimiblock in https://github.com/Kraftland/portable/pull/1341
+* add clippy workflow by @Kimiblock in https://github.com/Kraftland/portable/pull/1342
+* clippy: update hostOS by @Kimiblock in https://github.com/Kraftland/portable/pull/1343
+* main: run consent checker after primary instance confirmation by @Kimiblock in https://github.com/Kraftland/portable/pull/1344
+* main: remove useless format calls by @Kimiblock in https://github.com/Kraftland/portable/pull/1345
+* xdg: remove redundant fields for struct init by @Kimiblock in https://github.com/Kraftland/portable/pull/1346
+* session proxy: remove redundant fields by @Kimiblock in https://github.com/Kraftland/portable/pull/1347
+* reset: tolerate errors during resets, as long as the proxy is set up by @Kimiblock in https://github.com/Kraftland/portable/pull/1348
+* zenity backend: filter empty output by @Kimiblock in https://github.com/Kraftland/portable/pull/1349
+* zenity backend: collect the return value as HashSet for faster lookup by @Kimiblock in https://github.com/Kraftland/portable/pull/1350
+* next: bump version by @Kimiblock in https://github.com/Kraftland/portable/pull/1351
+* bind: make ToCmdline and DeDupRules inline by @Kimiblock in https://github.com/Kraftland/portable/pull/1352
+* systemd: notify with Stopping state when shutting down by @Kimiblock in https://github.com/Kraftland/portable/pull/1353
+* drop friendly name from configuration by @Kimiblock in https://github.com/Kraftland/portable/pull/1354
+* main: use to_path_buf to avoid cloning PathBuf by @Kimiblock in https://github.com/Kraftland/portable/pull/1355
+* make dynamic permissions querying work without the desktop-file feature by @Kimiblock in https://github.com/Kraftland/portable/pull/1356
+* main: replace .clone() with to_string() by @Kimiblock in https://github.com/Kraftland/portable/pull/1362
+* add profiling builder by @Kimiblock in https://github.com/Kraftland/portable/pull/1363
+* spawn: use `to_path_buf` for instance id by @Kimiblock in https://github.com/Kraftland/portable/pull/1364
+* src/spawn: don't use blocking spawn manually by @Kimiblock in https://github.com/Kraftland/portable/pull/1365
+* instance id: drop useless spawning by @Kimiblock in https://github.com/Kraftland/portable/pull/1366
+* config: drop some outdated error handline technique by @Kimiblock in https://github.com/Kraftland/portable/pull/1367
+* input: drop spawn_blocking wrapper by @Kimiblock in https://github.com/Kraftland/portable/pull/1368
+* workflow: simplify daemon building by @Kimiblock in https://github.com/Kraftland/portable/pull/1370
+* wayland: port to tokio try_exists, and avoid cloning for performance by @Kimiblock in https://github.com/Kraftland/portable/pull/1373
+* x11: use tokio's try_exist, avoid cloning PathBuf and clear up unneeded alloc by @Kimiblock in https://github.com/Kraftland/portable/pull/1374
+* update docs by @Kimiblock in https://github.com/Kraftland/portable/pull/1375
+* ipc & subsystems: enforce no profile loading for bash as debug shell by @Kimiblock in https://github.com/Kraftland/portable/pull/1376
+* workflow: simplify daemon clippy by @Kimiblock in https://github.com/Kraftland/portable/pull/1372
+* workflow: simplify daemon debug build by @Kimiblock in https://github.com/Kraftland/portable/pull/1371
+* workflow: simplify init building by @Kimiblock in https://github.com/Kraftland/portable/pull/1369
+* start_transient: fix usage of a legacy numeric constant by @Kimiblock in https://github.com/Kraftland/portable/pull/1361
+* remove useless format! in main by @Kimiblock in https://github.com/Kraftland/portable/pull/1360
+* rules: use From instead of Into by @Kimiblock in https://github.com/Kraftland/portable/pull/1357
+* remove redundant field names in struct initialization by @Kimiblock in https://github.com/Kraftland/portable/pull/1359
+* set the application ID in terminal header and forbid overriding by @Kimiblock in https://github.com/Kraftland/portable/pull/1377
+* ground work for next generation logging by @Kimiblock in https://github.com/Kraftland/portable/pull/1378
+* bump submodule Init by @Kimiblock in https://github.com/Kraftland/portable/pull/1379
+* add new definitions for logging messages by @Kimiblock in https://github.com/Kraftland/portable/pull/1380
+* remove unused doc comment by @Kimiblock in https://github.com/Kraftland/portable/pull/1358
+* Epic: next generation logging by @Kimiblock in https://github.com/Kraftland/portable/pull/1382
+* update benchmarking tools by @Kimiblock in https://github.com/Kraftland/portable/pull/1383
+* move exit logic to main(), avoid terminating early by @Kimiblock in https://github.com/Kraftland/portable/pull/1384
+* move logger inline and fix oversight about channel closing by @Kimiblock in https://github.com/Kraftland/portable/pull/1385
+* logger: use biased select by @Kimiblock in https://github.com/Kraftland/portable/pull/1386
+* actually close the log receiver on cancellation token by @Kimiblock in https://github.com/Kraftland/portable/pull/1387
+* stream: abort the resize thread on finish by @Kimiblock in https://github.com/Kraftland/portable/pull/1388
+* stream: avoid cycling when SIGWINCH fails by @Kimiblock in https://github.com/Kraftland/portable/pull/1389
+* fixup: input thread blocks shutdown by @Kimiblock in https://github.com/Kraftland/portable/pull/1390
+* main: remove uneeded Ok statement by @Kimiblock in https://github.com/Kraftland/portable/pull/1392
+* fixup: console stdin stream disconnect by @Kimiblock in https://github.com/Kraftland/portable/pull/1393
+* stream: log when input thread crashes by @Kimiblock in https://github.com/Kraftland/portable/pull/1394
+* desktop file: use push() for new lines by @Kimiblock in https://github.com/Kraftland/portable/pull/1395
+* Fix a typo in WarnMessage by @Kimiblock in https://github.com/Kraftland/portable/pull/1396
+* config: don't use match for true/false checks by @Kimiblock in https://github.com/Kraftland/portable/pull/1397
+* systemd: start_transient: use DIsplay rather than Debug by @Kimiblock in https://github.com/Kraftland/portable/pull/1399
+* rework GPU management by @Kimiblock in https://github.com/Kraftland/portable/pull/1398
+* systemd: remove duplicated sandboxing rules by @Kimiblock in https://github.com/Kraftland/portable/pull/1400
+* package: drop gputest by @Kimiblock in https://github.com/Kraftland/portable/pull/1401
+* Handle signals correctly by @Kimiblock in https://github.com/Kraftland/portable/pull/1402
+* gpu: make convert failable by @Kimiblock in https://github.com/Kraftland/portable/pull/1405
+* fixup: /sys/class/drm have messed up symbolic links by @Kimiblock in https://github.com/Kraftland/portable/pull/1406
+* bump Init by @Kimiblock in https://github.com/Kraftland/portable/pull/1408
+* bump init by @Kimiblock in https://github.com/Kraftland/portable/pull/1409
+* Rework /etc management by @Kimiblock in https://github.com/Kraftland/portable/pull/1410
+* start_transient: disable unused IPAccounting by @Kimiblock in https://github.com/Kraftland/portable/pull/1411
+* config: only pass logger on debug profile by @Kimiblock in https://github.com/Kraftland/portable/pull/1412
+* start_transient: don't call subscribe() by @Kimiblock in https://github.com/Kraftland/portable/pull/1413
+* start_transient: remove MemoryPressureWatch by @Kimiblock in https://github.com/Kraftland/portable/pull/1414
+* mask: optimise for speed by @Kimiblock in https://github.com/Kraftland/portable/pull/1415
+* epic: Document Portal renovations by @Kimiblock in https://github.com/Kraftland/portable/pull/1416
+* etc: timezone should be localtime by @Kimiblock in https://github.com/Kraftland/portable/pull/1417
+* attempt to make config translated by @Kimiblock in https://github.com/Kraftland/portable/pull/1418
+* stream: use AsyncFd::register to replace deprecated new(), ensure safety of underlying FD by @Kimiblock in https://github.com/Kraftland/portable/pull/1419
+* install the locale during package by @Kimiblock in https://github.com/Kraftland/portable/pull/1420
+* zenity: check for zenity errors by @Kimiblock in https://github.com/Kraftland/portable/pull/1421
+* provide infrastructure for i18n as org.kraftland.portable by @Kimiblock in https://github.com/Kraftland/portable/pull/1423
+* remove stale C code by @Kimiblock in https://github.com/Kraftland/portable/pull/1424
+* main: initialise i18n by @Kimiblock in https://github.com/Kraftland/portable/pull/1425
+* system subsystem: use list_exists to batch path exist lookup by @Kimiblock in https://github.com/Kraftland/portable/pull/1426
+* drop uclamp by @Kimiblock in https://github.com/Kraftland/portable/pull/1427
+* renovate the mask and system subsystem by @Kimiblock in https://github.com/Kraftland/portable/pull/1428
+* make Dynamic Permissions dialogue translatable by @Kimiblock in https://github.com/Kraftland/portable/pull/1429
+* 简化简体翻译 by @sf467 in https://github.com/Kraftland/portable/pull/1430
+* update docs by @Kimiblock in https://github.com/Kraftland/portable/pull/1431
+* include a built-in --help menu by @Kimiblock in https://github.com/Kraftland/portable/pull/1432
+* 试着优化一下翻译 by @sf467 in https://github.com/Kraftland/portable/pull/1434
+* make update notif translatable by @Kimiblock in https://github.com/Kraftland/portable/pull/1433
+* backport init changes by @Kimiblock in https://github.com/Kraftland/portable/pull/1435
+* fix old ref in example config by @Kimiblock in https://github.com/Kraftland/portable/pull/1436
+* File forwarding as a capability by @Kimiblock in https://github.com/Kraftland/portable/pull/1437
+* implement display unbind to remove inherited variables by @Kimiblock in https://github.com/Kraftland/portable/pull/1438
+* update docs by @Kimiblock in https://github.com/Kraftland/portable/pull/1439
+* cmdline: use if let instead of matching by @Kimiblock in https://github.com/Kraftland/portable/pull/1440
+* consent: remove redundant reference by @Kimiblock in https://github.com/Kraftland/portable/pull/1441
+* small fixup by @Kimiblock in https://github.com/Kraftland/portable/pull/1442
+* debug test: use reusable workflow by @Kimiblock in https://github.com/Kraftland/portable/pull/1443
+* make stream async by @Kimiblock in https://github.com/Kraftland/portable/pull/1445
+* stream: open fd 0 w/ O_NONBLOCK by @Kimiblock in https://github.com/Kraftland/portable/pull/1447
+* logger: remove PlainReason by @Kimiblock in https://github.com/Kraftland/portable/pull/1448
+* update news by @Kimiblock in https://github.com/Kraftland/portable/pull/1449
+* stream: port stream_out to separate async fd by @Kimiblock in https://github.com/Kraftland/portable/pull/1450
+* stream: don't call fcntl to add O_NONBLOCK on std::io::Stdin by @Kimiblock in https://github.com/Kraftland/portable/pull/1451
+* stream: work on existing fd instead of cloning by @Kimiblock in https://github.com/Kraftland/portable/pull/1452
+* desktop_file: remove extra conversion by @Kimiblock in https://github.com/Kraftland/portable/pull/1453
+
+### Init
+* add infrastructure to get host PID by @Kimiblock in https://github.com/Kraftland/portable-init/pull/79
+* Implement MainPID updating by @Kimiblock in https://github.com/Kraftland/portable-init/pull/80
+* systemd: restrict notify access to helper by @Kimiblock in https://github.com/Kraftland/portable-init/pull/81
+* main: don't panic on IPC shutdown failure by @Kimiblock in https://github.com/Kraftland/portable-init/pull/82
+* helper: terminate with SIGABRT when logging with fatal level by @Kimiblock in https://github.com/Kraftland/portable-init/pull/83
+* landlock: further harden /sys to disallow writes towards certain core… by @Kimiblock in https://github.com/Kraftland/portable-init/pull/84
+* improve startup performance by @Kimiblock in https://github.com/Kraftland/portable-init/pull/86
+* unbrick DualSense in Lockdown by @Kimiblock in https://github.com/Kraftland/portable-init/pull/87
+* systemd: notify with Stopping state when shutting down by @Kimiblock in https://github.com/Kraftland/portable-init/pull/88
+* bump init version by @Kimiblock in https://github.com/Kraftland/portable-init/pull/89
+* seccomp: respond with ERRNO 1 directly for deny filter by @Kimiblock in https://github.com/Kraftland/portable-init/pull/90
+* filter: don't nitpick and use match by @Kimiblock in https://github.com/Kraftland/portable-init/pull/91
+* remove unotify and use Errno instead by @Kimiblock in https://github.com/Kraftland/portable-init/pull/92
+* drop uclamp support by @Kimiblock in https://github.com/Kraftland/portable-init/pull/93
+* filter: set logging to true for debugging by @Kimiblock in https://github.com/Kraftland/portable-init/pull/94
+* seccomp: generate binary optimised filter to improve performance for … by @Kimiblock in https://github.com/Kraftland/portable-init/pull/95
 
 # 20.2
 
