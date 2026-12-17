@@ -1,3 +1,10 @@
+# 21.0.1
+
+## Notable Improvements
+- Removed a redundant D-Bus lookup to make startup faster
+- Reworked the expose subsystem to fix persistent permissions
+- Fixed an issue where Portable may fail on empty expose permission table
+
 # 21.0: Opuntia
 
 Next generation of sandbox is nigh.
