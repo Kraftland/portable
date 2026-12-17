@@ -9,6 +9,7 @@ pub async fn validate(
 	dbus_conn:	&zbus::Connection,
 	app_id:		&str,
 	expose_list:	&Vec<crate::pref::runtime::options::FileExposurePreference>,
+	logger:		&crate::logger::LogSender,
 
 	// Whether file forwarding is allowed by the user
 	file_forward:	&bool,
@@ -98,6 +99,7 @@ pub async fn validate(
 		expose_ro,
 		expose_dev,
 		app_id,
+		logger,
 		&mut ret,
 	)
 		.await
