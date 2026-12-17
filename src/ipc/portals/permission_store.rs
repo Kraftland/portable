@@ -1,6 +1,5 @@
 mod types;
 mod reset;
-pub mod expose;
 
 pub use reset::reset_permissions;
 

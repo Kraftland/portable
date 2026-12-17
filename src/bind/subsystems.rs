@@ -210,7 +210,7 @@ pub async fn generate_bindrules(
 	let (expose_rules, forward_map) = {
 		use portable_config::definitions::consent::DynamicPermission;
 
-		user::forward_file(
+		match user::forward_file(
 			&runtime_opts.file_expose_intent,
 			&dbus_conn,
 			&config.metadata.sandbox_id,
@@ -219,8 +219,19 @@ pub async fn generate_bindrules(
 				.unwrap_or(&false)
 		)
 			.await
-			.map_err(BindError::ExposeError)
-			?
+		{
+			Ok((expose_rules, forward_map))	=> {
+				(expose_rules, forward_map)
+			}
+			Err(e)				=> {
+				let _ = logger.send(
+					crate::logger::messages::LogMessage::Warn(
+						crate::logger::messages::warn::WarnMessage::ExposeError(e)
+					)
+				).await;
+				(vec![], std::collections::HashMap::new())
+			}
+		}
 	};
 
 	// Previously in miscEnvs

@@ -75,6 +75,8 @@ pub enum WarnMessage {
 	UserEnvLoadError(crate::envs::user::LoadError),
 	XdgEnvLoadError(crate::envs::xdg::XDGEnvError),
 
+	ExposeError(crate::bind::subsystems::user::ExposeError),
+
 	DynamicPermissionsError(crate::pref::permissions::consent::ConsentError),
 
 	#[cfg(feature = "gpu")]
@@ -88,6 +90,11 @@ pub enum WarnMessage {
 impl std::fmt::Display for WarnMessage {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
+			Self::ExposeError(v)		=> {
+				f.write_fmt(
+					format_args!("Could not execute file exposure: {v}")
+				)
+			}
 			Self::GPUVendorError(v)		=> {
 				f.write_fmt(
 					format_args!("Could not execute GPU vendor hook: {v}")
