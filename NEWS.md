@@ -1,3 +1,8 @@
+# Dev
+
+## Notable Improvements
+- Fixed Xwayland and X.Org servers crashing when compiling keymap
+
 # 21.0.1
 
 ## Notable Improvements
