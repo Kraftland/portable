@@ -83,6 +83,39 @@ pub async fn update(
 }
 
 /**
+	Query a single expose permission entry. PermissionStore returns NotFound
+	when the table/id has never been created for this sandbox; treat that as an
+	empty permission list while still propagating other D-Bus errors.
+*/
+/**
+	Normalize the PermissionStore lookup result. NotFound means the entry has
+	never been created for this sandbox, which is equivalent to no saved
+	permissions; other errors are real failures and must be propagated.
+*/
+fn normalize_permission_lookup(
+	result:	Result<Vec<String>, zbus::Error>,
+) -> Result<Vec<String>, zbus::Error> {
+	match result {
+		Err(zbus::Error::MethodError(name, _, _))
+			if name.as_str() == "org.freedesktop.portal.Error.NotFound"
+		=> Ok(vec![]),
+		other	=> other,
+	}
+}
+
+async fn get_permission(
+	proxy:	&super::PermissionStoreProxy<'_>,
+	id:	&str,
+	sandbox_id:	&str,
+) -> Result<Vec<String>, zbus::Error> {
+	normalize_permission_lookup(
+		proxy
+			.get_permission("top.kimiblock.Portable", id, sandbox_id)
+			.await
+	)
+}
+
+/**
 	Retrieve the permission types as PathBufs, in order of rw,ro,device.
 */
 pub async fn get(
@@ -97,12 +130,7 @@ pub async fn get(
 		?;
 
 	let rw = {
-		let raw_rw_permissions = proxy
-			.get_permission(
-				"top.kimiblock.Portable",
-				"expose-rw",
-				sandbox_id,
-			)
+		let raw_rw_permissions = get_permission(&proxy, "expose-rw", sandbox_id)
 			.await
 			?;
 
@@ -127,12 +155,7 @@ pub async fn get(
 	};
 
 	let ro = {
-		let raw_rw_permissions = proxy
-			.get_permission(
-				"top.kimiblock.Portable",
-				"expose-ro",
-				sandbox_id,
-			)
+		let raw_rw_permissions = get_permission(&proxy, "expose-ro", sandbox_id)
 			.await
 			?;
 
@@ -157,12 +180,7 @@ pub async fn get(
 	};
 
 	let device = {
-		let raw_rw_permissions = proxy
-			.get_permission(
-				"top.kimiblock.Portable",
-				"expose-device",
-				sandbox_id,
-			)
+		let raw_rw_permissions = get_permission(&proxy, "expose-device", sandbox_id)
 			.await
 			?;
 
@@ -195,4 +213,62 @@ pub async fn get(
 	)
 
 
+}
+
+#[cfg(test)]
+mod tests {
+	use super::normalize_permission_lookup;
+
+	fn method_error(name: &str) -> zbus::Error {
+		zbus::Error::MethodError(
+			zbus::names::OwnedErrorName::try_from(name.to_string())
+				.expect("valid D-Bus error name"),
+			None,
+			zbus::Message::method_call(
+				"/org/freedesktop/portal/PermissionStore",
+				"GetPermission",
+			)
+				.expect("valid method call")
+				.build(&())
+				.expect("valid message body"),
+		)
+	}
+
+	#[test]
+	fn not_found_is_treated_as_empty_permissions() {
+		let result = normalize_permission_lookup(
+			Err(method_error("org.freedesktop.portal.Error.NotFound"))
+		);
+
+		assert_eq!(
+			result.expect("NotFound should map to empty permissions"),
+			Vec::<String>::new()
+		);
+	}
+
+	#[test]
+	fn other_method_errors_are_propagated() {
+		let result = normalize_permission_lookup(
+			Err(method_error("org.freedesktop.DBus.Error.AccessDenied"))
+		);
+
+		assert!(
+			matches!(
+				result,
+				Err(zbus::Error::MethodError(name, _, _))
+					if name.as_str() == "org.freedesktop.DBus.Error.AccessDenied"
+			)
+		);
+	}
+
+	#[test]
+	fn existing_permissions_are_preserved() {
+		let permissions = vec!["/home/xiaoyi/Downloads".to_string()];
+		let result = normalize_permission_lookup(Ok(permissions.clone()));
+
+		assert_eq!(
+			result.expect("existing permissions should pass through"),
+			permissions
+		);
+	}
 }

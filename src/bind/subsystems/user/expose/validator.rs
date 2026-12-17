@@ -92,16 +92,18 @@ pub async fn validate(
 		};
 	};
 
-	file_exposure::validate(
-		dbus_conn,
-		expose_rw,
-		expose_ro,
-		expose_dev,
-		app_id,
-		&mut ret,
-	)
-		.await
-		?;
+	if !expose_rw.is_empty() || !expose_ro.is_empty() || !expose_dev.is_empty() {
+		file_exposure::validate(
+			dbus_conn,
+			expose_rw,
+			expose_ro,
+			expose_dev,
+			app_id,
+			&mut ret,
+		)
+			.await
+			?;
+	};
 
 	Ok(ret)
 }
