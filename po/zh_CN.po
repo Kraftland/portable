@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: org.kraftland.portable 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 14:34+0800\n"
+"POT-Creation-Date: 2026-12-17 20:19+0800\n"
 "PO-Revision-Date: 2026-11-24 19:55+0800\n"
 "Last-Translator: Kimiblock Moe <kimiblock@icloud.com>\n"
 "Language-Team: Chinese (China) <kraftland.org@icloud.com>\n"
@@ -85,7 +85,7 @@ msgid "File Exposure"
 msgstr ""
 
 #: src/bind/subsystems/user/expose/validator/file_exposure/question.rs:12
-msgid "Designated the following list of path to mount"
+msgid "Designated the following list of path to mount:"
 msgstr ""
 
 #: src/ipc/init/aux_start/version.rs:50

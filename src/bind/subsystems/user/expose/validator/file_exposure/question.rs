@@ -9,7 +9,7 @@ pub async fn question(
 )
 -> Result<bool, QuestionError> {
 	let title = gettextrs::gettext("File Exposure");
-	let subtitle = gettextrs::gettext("Designated the following list of path to mount");
+	let subtitle = gettextrs::gettext("Designated the following list of path to mount:");
 
 	let mut cmd_args = vec![
 		"--title",
@@ -20,8 +20,8 @@ pub async fn question(
 	];
 
 	let text = {
-		let mut string = subtitle;
-		string.push_str("--text=Exposing the following path: \n");
+		let mut string = String::from("--text=");
+		string.push_str(&subtitle);
 		for path in rw {
 			string.push('\n');
 			string.push_str(&path.0.to_string_lossy());
