@@ -16,6 +16,7 @@ pub async fn validate(
 	ro:		Vec<MountPathPreference>,
 	device:		Vec<MountPathPreference>,
 	app_id:		&str,
+	logger:		&crate::logger::LogSender,
 
 	append_dest:	&mut Vec<crate::pref::runtime::options::FileExposurePreference>,
 ) -> Result<(), crate::bind::subsystems::user::expose::ExposeError> {
@@ -29,6 +30,7 @@ pub async fn validate(
 	) = crate::ipc::portals::permission_store::expose::get(
 		app_id,
 		dbus_conn,
+		&logger,
 	)
 		.await
 		.map_err(ExposeError::PermissionStoreBusError)

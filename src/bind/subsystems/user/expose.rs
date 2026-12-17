@@ -29,6 +29,7 @@ pub async fn forward_file(
 		dbus_conn,
 		app_id,
 		expose_list,
+		&logger,
 		file_forward,
 	)
 		.await
