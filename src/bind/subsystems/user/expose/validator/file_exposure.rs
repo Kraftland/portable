@@ -1,9 +1,14 @@
 mod contains;
+
+/**
+	The update module handles dynamic permissions update
+*/
+mod update;
 pub mod question;
 
 /**
 	This async function validates if current permissions allow exposing user selected files,
-	via --expose switches.
+	via --expose switches, not to be confused with file forwarding.
 
 	Do not call this validate function if user did not select --expose, as it will have
 	additional D-Bus IPC overhead.
@@ -21,7 +26,6 @@ pub async fn validate(
 	append_dest:	&mut Vec<crate::pref::runtime::options::FileExposurePreference>,
 ) -> Result<(), crate::bind::subsystems::user::expose::ExposeError> {
 	use crate::bind::subsystems::user::expose::ExposeError;
-
 
 	let (
 		rw_stored,
@@ -44,6 +48,17 @@ pub async fn validate(
 		&ro_stored,
 		&device_stored,
 	) {
+		update::update_stored_permissions(
+			dbus_conn,
+			app_id,
+			rw.as_ref(),
+			ro.as_ref(),
+			device.as_ref(),
+		)
+			.await
+			.map_err(ExposeError::PermissionStoreBusError)
+			?;
+
 		append(append_dest, rw, ro, device);
 		return Ok(());
 	} else {
@@ -53,6 +68,17 @@ pub async fn validate(
 				.map_err(ExposeError::ExposeZenityError)
 				?
 		{
+			update::update_stored_permissions(
+				dbus_conn,
+				app_id,
+				rw.as_ref(),
+				ro.as_ref(),
+				device.as_ref(),
+			)
+				.await
+				.map_err(ExposeError::PermissionStoreBusError)
+				?;
+
 			append(append_dest, rw, ro, device);
 			return Ok(());
 		}
