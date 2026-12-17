@@ -62,24 +62,24 @@ impl super::GenerateBind for UserBind {
 
 #[derive(thiserror::Error, Debug)]
 pub enum UserBindError {
-	#[error("I/O error creating sandbox home: {0:#?}")]
+	#[error("I/O error creating sandbox home: {0}")]
 	CreateHomeError(std::io::Error),
 
-	#[error("Error translating user path: {0:#?}")]
+	#[error("Error translating user path: {0}")]
 	TranslatePathError(crate::bind::translate::TranslatePathError),
 
-	#[error("Error forwarding file: {0:#?}")]
+	#[error("Error forwarding file: {0}")]
 	ForwardError(crate::ipc::portals::documents::DocumentError),
 
-	#[error("Error spawning Zenity: {0:#?}")]
+	#[error("Error spawning Zenity: {0}")]
 	ZenitySpawnError(std::io::Error),
 
-	#[error("Error spawning tokio thread: {0:#?}")]
+	#[error("Error spawning tokio thread: {0}")]
 	TokioSpawnError(tokio::task::JoinError),
 
-	#[error("Error forwarding environment variable: {0:#?}")]
+	#[error("Error forwarding environment variable: {0}")]
 	ForwardEnvsError(tokio::sync::mpsc::error::SendError<crate::envs::holder::EnvMessage>),
 
-	#[error("Error converting obtained cursor variant to String: {0:#?}")]
+	#[error("Error converting obtained cursor variant to String: {0}")]
 	CursorVariantStringError(zbus::zvariant::Error),
 }
