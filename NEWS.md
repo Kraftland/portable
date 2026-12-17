@@ -5,6 +5,15 @@
 - Reworked the expose subsystem to fix persistent permissions
 - Fixed an issue where Portable may fail on empty expose permission table
 
+## Internal Changes
+
+### Daemon
+
+* expose: warn instead of error on retrieve error by @Kimiblock in https://github.com/Kraftland/portable/pull/1457
+* user subsystem: stop using debug formatting by @Kimiblock in https://github.com/Kraftland/portable/pull/1458
+* only validate expose when enabled & fix expose question by @Kimiblock in https://github.com/Kraftland/portable/pull/1459
+* rework the expose subsystem by @Kimiblock in https://github.com/Kraftland/portable/pull/1460
+
 # 21.0: Opuntia
 
 Next generation of sandbox is nigh.
