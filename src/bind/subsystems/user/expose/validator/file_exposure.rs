@@ -4,6 +4,12 @@ mod contains;
 	The update module handles dynamic permissions update
 */
 mod update;
+
+/**
+	The fetch module gathers permissions from the Permission Store
+*/
+mod fetch;
+
 pub mod question;
 
 /**
@@ -31,7 +37,7 @@ pub async fn validate(
 		rw_stored,
 		ro_stored,
 		device_stored,
-	) = crate::ipc::portals::permission_store::expose::get(
+	) = fetch::get(
 		app_id,
 		dbus_conn,
 		&logger,

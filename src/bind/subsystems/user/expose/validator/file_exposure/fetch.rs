@@ -11,6 +11,9 @@
 
 /**
 	Retrieve the permission types as PathBufs, in order of rw,ro,device.
+
+	This function may fail, but the get_permission method is specifically designed to be
+	infailable because it errors on empty table
 */
 pub async fn get(
 	sandbox_id:	&str,
@@ -19,8 +22,10 @@ pub async fn get(
 )
 	-> Result<(Vec<std::path::PathBuf>, Vec<std::path::PathBuf>, Vec<std::path::PathBuf>), zbus::Error>
 {
+	use crate::ipc::portals::permission_store::PermissionStoreProxy;
 
-	let proxy = super::PermissionStoreProxy::new(bus)
+
+	let proxy = PermissionStoreProxy::new(bus)
 		.await
 		?;
 
