@@ -43,6 +43,15 @@ pub async fn write(
 			.await
 			.map_err(super::FlatpakInfoError::WriteError)
 			?;
+
+		let file = nix::fcntl::Flock::lock(
+			file.into_std().await,
+			nix::fcntl::FlockArg::LockShared,
+		)
+			.map_err(super::FlatpakInfoError::LockError)
+			?;
+
+		std::mem::forget(file);
 	};
 
 	#[cfg(feature = "flatpak")]
