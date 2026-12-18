@@ -23,6 +23,13 @@ pub async fn create(
 	#[cfg(feature = "flatpak")]
 	flatpak_runtime:	std::sync::Arc<crate::bind::subsystems::dirs::flatpak::FlatpakRuntime>,
 ) -> Result<std::path::PathBuf, FlatpakInfoError> {
-	let content_string = content::generate(config, instance_id, xdg).await;
-	write::write(content_string, portable_runtime, flatpak_runtime).await
+	write::write(
+		content::generate(&config, instance_id, xdg).await,
+		portable_runtime,
+
+		#[cfg(feature = "flatpak")]
+		flatpak_runtime,
+		#[cfg(feature = "flatpak")]
+		&config.metadata.sandbox_id,
+	).await
 }

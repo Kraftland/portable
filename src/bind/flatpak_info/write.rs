@@ -9,9 +9,41 @@ pub async fn write(
 
 	#[cfg(feature = "flatpak")]
 	flatpak_runtime:	std::sync::Arc<crate::bind::subsystems::dirs::flatpak::FlatpakRuntime>,
+	#[cfg(feature = "flatpak")]
+	sandbox_id:		&str,
 ) -> Result<std::path::PathBuf, super::FlatpakInfoError> {
 	use crate::bind::subsystems::dirs::RuntimePathsTrait;
 	use tokio::io::AsyncWriteExt;
+
+	/*
+		.ref stub for flatpak check, dang it
+	*/
+	#[cfg(feature = "flatpak")]
+	{
+		let mut file = tokio::fs::OpenOptions::new()
+			.read(false)
+			.write(true)
+			.create_new(true)
+			.open(flatpak_runtime.path().join(".ref"))
+			.await
+			.map_err(super::FlatpakInfoError::CreateError)
+			?;
+
+		let content = {
+			format!(
+				"app/{}/x86_64/stable",
+				sandbox_id,
+			)
+		};
+
+		use tokio::io::AsyncWriteExt;
+
+		file
+			.write(content.as_bytes())
+			.await
+			.map_err(super::FlatpakInfoError::WriteError)
+			?;
+	};
 
 	#[cfg(feature = "flatpak")]
 	{
