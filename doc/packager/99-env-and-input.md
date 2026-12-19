@@ -7,11 +7,11 @@ It is worth noting that setting environment variable for portable doesn't work f
 Some environments, listed below, will have special effects for portable or the sandbox environment:
 
 - XMODIFIERS
-	- Controls the Input Method detection of portable, which controls `QT_IM_MODULE` and `GTK_IM_MODULE` in the sandbox
+	- Controls the Input Method detection of Portable when X11 compatibility is enabled, which controls `QT_IM_MODULE` in the sandbox.
 - bwBindPar
-	- Bind a specified directory into sandbox. Notice that it requires user consent every time.
+	- Bind a specified directory into sandbox. Notice that it requires user consent and is deprecated. See General/01-cli-arguments.md about the new `--expose` switch.
 
 # Input Method
-Portable automatically determines which environment variable are required for the user, based on the aforementioned `XMODIFIERS` variable and the host process tree.
+Portable automatically determines which environment variable are required for the user, based on the aforementioned `XMODIFIERS` variable.
 
 It currently supports Fcitx5 and iBus, with experimental support for SCIM.
