@@ -19,7 +19,7 @@ pub async fn write(
 	#[cfg(feature = "flatpak")]
 	{
 		let file = tokio::fs::OpenOptions::new()
-			.read(false)
+			.read(true)
 			.write(true)
 			.create_new(true)
 			.open(flatpak_runtime.path().join(".ref"))
@@ -27,12 +27,28 @@ pub async fn write(
 			.map_err(super::FlatpakInfoError::CreateError)
 			?;
 
-		let file = nix::fcntl::Flock::lock(
-			file.into_std().await,
-			nix::fcntl::FlockArg::LockShared,
-		)
-			.map_err(super::FlatpakInfoError::LockError)
-			?;
+		let lock = nix::libc::flock {
+			l_type:		nix::libc::F_RDLCK as i16,
+			l_whence:	nix::libc::SEEK_SET as i16,
+			l_start:	0,
+			l_len:		0,
+			l_pid:		0,
+		};
+
+		use std::os::fd::AsRawFd;
+		if unsafe {
+			nix::libc::fcntl(
+				file.as_raw_fd(),
+				nix::libc::F_SETLK,
+				&lock,
+			)
+		} == -1 {
+			return Err(
+				crate::bind::flatpak_info::FlatpakInfoError::LockError(
+					std::io::Error::last_os_error()
+				)
+			);
+		};
 
 		std::mem::forget(file);
 	};

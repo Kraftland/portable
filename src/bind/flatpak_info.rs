@@ -9,8 +9,8 @@ pub enum FlatpakInfoError {
 	#[error("I/O error writing file: {0:#?}")]
 	WriteError(std::io::Error),
 
-	#[error("Could not obtain a shared lock on .ref: {}", 0.1)]
-	LockError((std::fs::File, nix::errno::Errno)),
+	#[error("Could not obtain a shared lock on .ref: {}", 0)]
+	LockError(std::io::Error),
 }
 
 /**
