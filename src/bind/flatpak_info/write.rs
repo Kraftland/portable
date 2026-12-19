@@ -35,20 +35,12 @@ pub async fn write(
 			l_pid:		0,
 		};
 
-		use std::os::fd::AsRawFd;
-		if unsafe {
-			nix::libc::fcntl(
-				file.as_raw_fd(),
-				nix::libc::F_SETLK,
-				&lock,
-			)
-		} == -1 {
-			return Err(
-				crate::bind::flatpak_info::FlatpakInfoError::LockError(
-					std::io::Error::last_os_error()
-				)
-			);
-		};
+		nix::fcntl::fcntl(
+			&file,
+			nix::fcntl::FcntlArg::F_SETLK(&lock),
+		)
+			.map_err(super::FlatpakInfoError::LockError)
+			?;
 
 		std::mem::forget(file);
 	};

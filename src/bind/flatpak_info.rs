@@ -10,7 +10,7 @@ pub enum FlatpakInfoError {
 	WriteError(std::io::Error),
 
 	#[error("Could not obtain a shared lock on .ref: {}", 0)]
-	LockError(std::io::Error),
+	LockError(nix::errno::Errno),
 }
 
 /**
