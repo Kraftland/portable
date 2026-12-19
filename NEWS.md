@@ -8,7 +8,7 @@
 ## Internal Changes
 ### Daemon
 * backport Init fix by @Kimiblock in https://github.com/Kraftland/portable/pull/1462
-* unbrick backgrond apps by @Kimiblock in https://github.com/Kraftland/portable/pull/1466
+* unbrick background apps by @Kimiblock in https://github.com/Kraftland/portable/pull/1466
 * Rework X11 display management by @Kimiblock in https://github.com/Kraftland/portable/pull/1467
 * update envs docs by @Kimiblock in https://github.com/Kraftland/portable/pull/1468
 ### Init
