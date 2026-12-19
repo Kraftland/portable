@@ -32,7 +32,5 @@ pub async fn create(
 
 		#[cfg(feature = "flatpak")]
 		flatpak_runtime,
-		#[cfg(feature = "flatpak")]
-		&config.metadata.sandbox_id,
 	).await
 }
