@@ -59,7 +59,7 @@ pub async fn handle_display(
 		)
 	};
 
-	if hostname.is_empty() {
+	if ! hostname.is_empty() {
 		let _ = logger.send(
 			crate::logger::messages::LogMessage::Warn(
 				crate::logger::messages::warn::WarnMessage::RemoteDisplay,

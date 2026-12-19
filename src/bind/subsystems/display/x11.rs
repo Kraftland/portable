@@ -8,6 +8,15 @@ pub enum DisplayBindError {
 
 	#[error("Could not send environment variable: {0:#?}")]
 	SendEnvError(tokio::sync::mpsc::error::SendError<crate::envs::holder::EnvMessage>),
+
+	#[error("Could not retrieve the DISPLAY variable: {0}")]
+	DisplayVarError(std::env::VarError),
+
+	#[error("Illegal DISPLAY variable: missing : separator")]
+	DisplayMissingComma,
+
+	#[error("Could not parse i32 from DISPLAY: {0}")]
+	ParseDisplayi32(std::num::ParseIntError),
 }
 
 #[derive(Clone)]
@@ -20,6 +29,7 @@ pub struct X11 {
 pub mod xauth;
 pub mod im;
 pub mod unbind;
+mod display;
 
 impl super::BindDisplay for X11 {
 	async fn unbind(
@@ -31,28 +41,6 @@ impl super::BindDisplay for X11 {
 
 	async fn bind(self) -> Result<crate::bind::types::BindRules, Self::DisplayBindError> {
 		let mut ret = vec![];
-
-		match std::env::var("DISPLAY") {
-			Ok(v)	=> {
-				self.env.send(
-					crate::envs::holder::EnvMessage::Add {
-						key: "DISPLAY".into(),
-						value: v,
-					}
-				)
-					.await
-					.map_err(DisplayBindError::SendEnvError)
-					?;
-			}
-			Err(e)	=> {
-				use crate::logger::messages::warn::WarnMessage;
-				let _ = self.logger.send(
-					crate::logger::messages::LogMessage::Warn(
-						WarnMessage::X11DisplayUnknown(e),
-					)
-				).await;
-			}
-		};
 
 		let xauth_spawn = tokio::spawn(xauth::bind(self.home, self.env));
 
@@ -70,24 +58,6 @@ impl super::BindDisplay for X11 {
 					)
 				).await;
 			}
-		};
-
-		match
-			tokio::fs::try_exists("/tmp/.X11-unix")
-				.await
-				.map_err(DisplayBindError::IOError)
-				?
-		{
-			true	=> {
-				ret.push(
-					crate::bind::types::BindRule::Path {
-						source: "/tmp/.X11-unix".into(),
-						dest: "/tmp/.X11-unix".into(),
-						class: crate::bind::types::BindType::ReadWrite,
-					},
-				);
-			}
-			false	=> {}
 		};
 
 		Ok(ret)
