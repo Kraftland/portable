@@ -1,9 +1,18 @@
-# Dev
+# 21.1
 
 ## Notable Improvements
 - Fixed Xwayland and X.Org servers crashing when compiling keymap
 - Worked around an XDG Desktop Portals change that checks for shared locks of .ref
 - Reworked X11 display management to decode DISPLAY and bind the individual socket
+
+## Internal Changes
+### Daemon
+* backport Init fix by @Kimiblock in https://github.com/Kraftland/portable/pull/1462
+* unbrick backgrond apps by @Kimiblock in https://github.com/Kraftland/portable/pull/1466
+* Rework X11 display management by @Kimiblock in https://github.com/Kraftland/portable/pull/1467
+* update envs docs by @Kimiblock in https://github.com/Kraftland/portable/pull/1468
+### Init
+* seccomp: put setuid group to allowed list by @Kimiblock in https://github.com/Kraftland/portable-init/pull/96
 
 # 21.0.1
 
