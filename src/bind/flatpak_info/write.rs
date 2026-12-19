@@ -13,6 +13,38 @@ pub async fn write(
 	use crate::bind::subsystems::dirs::RuntimePathsTrait;
 	use tokio::io::AsyncWriteExt;
 
+	/*
+		.ref stub for flatpak check, dang it
+	*/
+	#[cfg(feature = "flatpak")]
+	{
+		let file = tokio::fs::OpenOptions::new()
+			.read(true)
+			.write(true)
+			.create_new(true)
+			.open(flatpak_runtime.path().join(".ref"))
+			.await
+			.map_err(super::FlatpakInfoError::CreateError)
+			?;
+
+		let lock = nix::libc::flock {
+			l_type:		nix::libc::F_RDLCK as i16,
+			l_whence:	nix::libc::SEEK_SET as i16,
+			l_start:	0,
+			l_len:		0,
+			l_pid:		0,
+		};
+
+		nix::fcntl::fcntl(
+			&file,
+			nix::fcntl::FcntlArg::F_SETLK(&lock),
+		)
+			.map_err(super::FlatpakInfoError::LockError)
+			?;
+
+		std::mem::forget(file);
+	};
+
 	#[cfg(feature = "flatpak")]
 	{
 		let mut info_path = flatpak_runtime.path();

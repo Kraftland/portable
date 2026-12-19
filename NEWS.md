@@ -2,6 +2,7 @@
 
 ## Notable Improvements
 - Fixed Xwayland and X.Org servers crashing when compiling keymap
+- Worked around an XDG Desktop Portals change that checks for shared locks of .ref
 
 # 21.0.1
 

@@ -8,6 +8,9 @@ pub enum FlatpakInfoError {
 
 	#[error("I/O error writing file: {0:#?}")]
 	WriteError(std::io::Error),
+
+	#[error("Could not obtain a shared lock on .ref: {}", 0)]
+	LockError(nix::errno::Errno),
 }
 
 /**
@@ -23,6 +26,11 @@ pub async fn create(
 	#[cfg(feature = "flatpak")]
 	flatpak_runtime:	std::sync::Arc<crate::bind::subsystems::dirs::flatpak::FlatpakRuntime>,
 ) -> Result<std::path::PathBuf, FlatpakInfoError> {
-	let content_string = content::generate(config, instance_id, xdg).await;
-	write::write(content_string, portable_runtime, flatpak_runtime).await
+	write::write(
+		content::generate(&config, instance_id, xdg).await,
+		portable_runtime,
+
+		#[cfg(feature = "flatpak")]
+		flatpak_runtime,
+	).await
 }
