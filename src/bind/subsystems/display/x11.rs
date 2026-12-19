@@ -42,6 +42,14 @@ impl super::BindDisplay for X11 {
 	async fn bind(self) -> Result<crate::bind::types::BindRules, Self::DisplayBindError> {
 		let mut ret = vec![];
 
+		display::handle_display(
+			&self.logger,
+			&self.env,
+			&mut ret,
+		)
+			.await
+			?;
+
 		let xauth_spawn = tokio::spawn(xauth::bind(self.home, self.env));
 
 

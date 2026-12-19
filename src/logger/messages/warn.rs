@@ -1,5 +1,7 @@
 pub enum WarnMessage {
 	DebugBuild,
+	RemoteDisplay,
+	DisplaySocketIO(std::io::Error),
 	DynamicPermissionStoreRetrieveError(
 		crate::pref::permissions::consent::impls::store::portal::PortalPermissionStoreError,
 	),
@@ -90,6 +92,14 @@ pub enum WarnMessage {
 impl std::fmt::Display for WarnMessage {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
+			Self::DisplaySocketIO(v)	=> {
+				f.write_fmt(
+					format_args!("Could not detect if UDS exists for DISPLAY: {v}")
+				)
+			}
+			Self::RemoteDisplay		=> {
+				f.write_str("Portable does not handle remote host for DISPLAY")
+			}
 			Self::ExposeError(v)		=> {
 				f.write_fmt(
 					format_args!("Could not execute file exposure: {v}")
