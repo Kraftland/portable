@@ -3,6 +3,7 @@
 ## Notable Improvements
 - Fixed Xwayland and X.Org servers crashing when compiling keymap
 - Worked around an XDG Desktop Portals change that checks for shared locks of .ref
+- Reworked X11 display management to decode DISPLAY and bind the individual socket
 
 # 21.0.1
 
