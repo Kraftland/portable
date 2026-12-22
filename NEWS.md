@@ -1,3 +1,14 @@
+# 21.1.1
+## Notable Improvements
+- Fixed a bug causing crashes on untranslated locales
+
+## Internal Changes
+### Daemon
+* typo fix by @Kimiblock in https://github.com/Kraftland/portable/pull/1470
+* locale: update all supported locales by @Kimiblock in https://github.com/Kraftland/portable/pull/1472
+* main: tolerate gettext init error by @Kimiblock in https://github.com/Kraftland/portable/pull/1473
+* init more locales by @Kimiblock in https://github.com/Kraftland/portable/pull/1474
+
 # 21.1
 
 ## Notable Improvements
