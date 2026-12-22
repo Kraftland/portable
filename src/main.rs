@@ -17,13 +17,15 @@ fn main() -> Result<(), StartError> {
 		gettextrs::TextDomain::new("org.kraftland.portable")
 			.codeset("UTF-8")
 			.init()
-			.expect("Could not initialise gettext")
 	}
 	{
-		Some(_)	=> {}
-		None	=> {
+		Ok(Some(_))	=> {}
+		Ok(None)	=> {
 			#[cfg(debug_assertions)]
 			eprintln!("Could not initialise i18n support");
+		}
+		Err(e)		=> {
+			eprintln!("Could not initialise i18n support: {e}")
 		}
 	};
 
