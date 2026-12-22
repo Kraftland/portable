@@ -15,14 +15,20 @@ xgettext \
 	--from-code=UTF-8 \
 	--output=po/messages.pot
 
-for file in $(find po/ -maxdepth 1 -type f); do
-	if [[ "${file}" = "po/messages.pot" ]]; then
-		continue
-	fi
+cat /usr/share/i18n/SUPPORTED | grep -iE '\.utf-?8[[:space:]]' | while read -r locale; do
+	lang="${locale%%.*}"
 
-	msgmerge \
-		--update \
-		--backup=none \
-		"${file}" \
-		po/messages.pot
+	if [[ -f "po/${lang}.po" ]]; then
+		msgmerge \
+			--update \
+			--backup=none \
+			"po/${lang}.po" \
+			po/messages.pot
+	else
+		msginit \
+			--input=po/messages.pot \
+			--locale="${lang}" \
+			--output-file="po/${lang}.po" \
+			--no-translator
+	fi
 done
