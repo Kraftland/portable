@@ -1,0 +1,111 @@
+# German translations for org.kraftland.portable package.
+# Copyright (C) 2026 Kraftland Organisation
+# This file is distributed under the same license as the org.kraftland.portable package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: org.kraftland.portable 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-17 20:20+0800\n"
+"PO-Revision-Date: 2026-12-17 20:20+0800\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: de_LU\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=ASCII\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: lib/config/src/definitions/consent.rs:87
+msgid "Send notifications"
+msgstr ""
+
+#: lib/config/src/definitions/consent.rs:92
+msgid "Inhibit system suspend and shutdown"
+msgstr ""
+
+#: lib/config/src/definitions/consent.rs:98
+msgid "Render on Discrete GPU"
+msgstr ""
+
+#: lib/config/src/definitions/consent.rs:105
+msgid "Run a Kernel Virtual Machine"
+msgstr ""
+
+#: lib/config/src/definitions/consent.rs:112
+msgid "Access and manage Input Devices"
+msgstr ""
+
+#: lib/config/src/definitions/consent.rs:118
+msgid "Access Camera"
+msgstr ""
+
+#: lib/config/src/definitions/consent.rs:126
+msgid "Mount namespace"
+msgstr ""
+
+#: lib/config/src/definitions/consent.rs:135
+msgid "Control Media Players"
+msgstr ""
+
+#: lib/config/src/definitions/consent.rs:143
+msgid "Perform debugging"
+msgstr ""
+
+#: lib/config/src/definitions/consent.rs:150
+msgid "Read and write selected external files"
+msgstr ""
+
+#: src/pref/permissions/consent/impls/ask/zenity.rs:74
+msgid "This permission may be required for application to function"
+msgstr ""
+
+#: src/pref/permissions/consent/impls/ask/zenity.rs:124
+msgid ""
+"Would like to request...\n"
+"<small>Permissions are persistent and can be revoked by invoking --revoke-"
+"permissions</small>"
+msgstr ""
+
+#: src/pref/permissions/consent/impls/ask/zenity.rs:129
+msgid "Allow While in Use"
+msgstr ""
+
+#: src/pref/permissions/consent/impls/ask/zenity.rs:134
+msgid "Permission Description"
+msgstr ""
+
+#: src/bind/subsystems/user/expose/validator/file_exposure/question.rs:11
+msgid "File Exposure"
+msgstr ""
+
+#: src/bind/subsystems/user/expose/validator/file_exposure/question.rs:12
+msgid "Designated the following list of path to mount:"
+msgstr ""
+
+#: src/ipc/init/aux_start/version.rs:50
+msgid "Restart required"
+msgstr ""
+
+#: src/ipc/init/aux_start/version.rs:51
+msgid "Application is running a different major version of Portable"
+msgstr ""
+
+#: src/pref/runtime/cmdline/help.rs:5
+msgid ""
+"This is Portable Sandbox. A fast, private, modern sandbox designed for "
+"desktop Linux."
+msgstr ""
+
+#: src/pref/runtime/cmdline/help.rs:8
+msgid ""
+"Visit https://github.com/Kraftland/portable/blob/master/doc/General/01-cli-"
+"arguments.md for CLI documentation"
+msgstr ""
+
+#: src/pref/runtime/cmdline/help.rs:11
+msgid ""
+"You should also receive a copy from the distributor, usually in /usr/share/"
+"doc/portable"
+msgstr ""
