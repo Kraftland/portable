@@ -628,15 +628,14 @@ async fn generate_status_notifier_rules() -> Result<Vec<crate::bind::bus::rules:
 	use crate::bind::bus::rules::BusAccessLevel;
 	use crate::bind::bus::rules::BusName;
 
-	let threads = std::thread::available_parallelism()
-		.map(|n| n.get())
-		.map_err(ProxyError::CoreCountError)
-		?;
 
 	let name_prefix = String::from("org.kde.StatusNotifierItem-");
 	let mut ret = vec![];
 
-	let range: Vec<usize> = (threads..=threads + 20).collect();
+	/*
+		Init now only has 2 threads
+	*/
+	let range: Vec<usize> = (2..=2 + 20).collect();
 
 	for pid in range {
 		let sub_instance_range: Vec<u8> = (1..=5).collect();

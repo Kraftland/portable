@@ -1,3 +1,8 @@
+# Dev
+## Notable Improvements
+- Reduced the number of worker threads for the Init to make startup faster
+- Make Init as PID 1 in sandbox to terminate sandbox without cgroup and systemd
+
 # 21.1.1
 ## Notable Improvements
 - Fixed a bug causing crashes on untranslated locales

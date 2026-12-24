@@ -12,6 +12,7 @@ pub async fn cmdline(spawn: std::sync::Arc<crate::spawn::Spawn>) -> (String, Vec
 		String::from("bwrap"),
 		String::from("--new-session"),
 		String::from("--unshare-all"),
+		String::from("--as-pid-1"),
 	];
 
 	if spawn.config.network.allow_network {
