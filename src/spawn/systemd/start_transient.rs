@@ -213,20 +213,6 @@ async fn generate_properties(
 
 	vec.push(
 		(
-			String::from("Delegate"),
-			OwnedValue::from(true),
-		),
-	);
-
-	vec.push(
-		(
-			String::from("DelegateSubgroup"),
-			OwnedValue::from(Str::from("portable-cgroup")),
-		),
-	);
-
-	vec.push(
-		(
 			String::from("Description"),
 			OwnedValue::from(Str::from({
 				let mut desc = String::from("Portable sandbox: ");
