@@ -1,65 +1,65 @@
 # Portuguese translations for org.kraftland.portable package.
 # Copyright (C) 2026 Kraftland Organisation
 # This file is distributed under the same license as the org.kraftland.portable package.
-# Automatically generated, 2026.
+# Guilherme Pintão, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: org.kraftland.portable 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-17 20:20+0800\n"
-"PO-Revision-Date: 2026-12-17 20:20+0800\n"
-"Last-Translator: Automatically generated\n"
-"Language-Team: none\n"
-"Language: pt\n"
+"PO-Revision-Date: 2026-12-28 02:30+0000\n"
+"Last-Translator: Guilherme Pintão\n"
+"Language-Team: Portuguese (Portugal)\n"
+"Language: pt_PT\n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=ASCII\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: lib/config/src/definitions/consent.rs:87
 msgid "Send notifications"
-msgstr ""
+msgstr "Enviar notificações"
 
 #: lib/config/src/definitions/consent.rs:92
 msgid "Inhibit system suspend and shutdown"
-msgstr ""
+msgstr "Impedir a suspensão e o encerramento do sistema"
 
 #: lib/config/src/definitions/consent.rs:98
 msgid "Render on Discrete GPU"
-msgstr ""
+msgstr "Renderizar na GPU dedicada"
 
 #: lib/config/src/definitions/consent.rs:105
 msgid "Run a Kernel Virtual Machine"
-msgstr ""
+msgstr "Executar uma máquina virtual KVM"
 
 #: lib/config/src/definitions/consent.rs:112
 msgid "Access and manage Input Devices"
-msgstr ""
+msgstr "Aceder e gerir dispositivos de entrada"
 
 #: lib/config/src/definitions/consent.rs:118
 msgid "Access Camera"
-msgstr ""
+msgstr "Aceder à câmara"
 
 #: lib/config/src/definitions/consent.rs:126
 msgid "Mount namespace"
-msgstr ""
+msgstr "Namespace de montagem"
 
 #: lib/config/src/definitions/consent.rs:135
 msgid "Control Media Players"
-msgstr ""
+msgstr "Controlar leitores multimédia"
 
 #: lib/config/src/definitions/consent.rs:143
 msgid "Perform debugging"
-msgstr ""
+msgstr "Fazer depuração"
 
 #: lib/config/src/definitions/consent.rs:150
 msgid "Read and write selected external files"
-msgstr ""
+msgstr "Ler e escrever ficheiros externos selecionados"
 
 #: src/pref/permissions/consent/impls/ask/zenity.rs:74
 msgid "This permission may be required for application to function"
-msgstr ""
+msgstr "Esta permissão pode ser necessária para a aplicação funcionar"
 
 #: src/pref/permissions/consent/impls/ask/zenity.rs:124
 msgid ""
@@ -67,45 +67,55 @@ msgid ""
 "<small>Permissions are persistent and can be revoked by invoking --revoke-"
 "permissions</small>"
 msgstr ""
+"Gostaria de pedir...\n"
+"<small>As permissões são permanentes e podem ser revogadas com "
+"--revoke-permissions</small>"
 
 #: src/pref/permissions/consent/impls/ask/zenity.rs:129
 msgid "Allow While in Use"
-msgstr ""
+msgstr "Permitir durante a utilização"
 
 #: src/pref/permissions/consent/impls/ask/zenity.rs:134
 msgid "Permission Description"
-msgstr ""
+msgstr "Descrição da permissão"
 
 #: src/bind/subsystems/user/expose/validator/file_exposure/question.rs:11
 msgid "File Exposure"
-msgstr ""
+msgstr "Exposição de ficheiros"
 
 #: src/bind/subsystems/user/expose/validator/file_exposure/question.rs:12
 msgid "Designated the following list of path to mount:"
-msgstr ""
+msgstr "Foram indicados os seguintes caminhos para montar:"
 
 #: src/ipc/init/aux_start/version.rs:50
 msgid "Restart required"
-msgstr ""
+msgstr "É necessário reiniciar"
 
 #: src/ipc/init/aux_start/version.rs:51
 msgid "Application is running a different major version of Portable"
-msgstr ""
+msgstr "A aplicação está a executar uma versão principal diferente do Portable"
 
 #: src/pref/runtime/cmdline/help.rs:5
 msgid ""
 "This is Portable Sandbox. A fast, private, modern sandbox designed for "
 "desktop Linux."
 msgstr ""
+"Isto é o Portable Sandbox. Uma sandbox rápida, privada e moderna, feita para "
+"Linux em computadores de secretária."
 
 #: src/pref/runtime/cmdline/help.rs:8
 msgid ""
 "Visit https://github.com/Kraftland/portable/blob/master/doc/General/01-cli-"
 "arguments.md for CLI documentation"
 msgstr ""
+"Visita "
+"https://github.com/Kraftland/portable/blob/master/doc/General/01-cli-argument"
+"s.md para veres a documentação da linha de comandos"
 
 #: src/pref/runtime/cmdline/help.rs:11
 msgid ""
 "You should also receive a copy from the distributor, usually in /usr/share/"
 "doc/portable"
 msgstr ""
+"Também deves receber uma cópia do distribuidor, normalmente em "
+"/usr/share/doc/portable"
