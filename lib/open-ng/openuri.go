@@ -59,7 +59,7 @@ func OpenURI(uri string) error {
 	var optMap = make(map[string]dbus.Variant)
 	optMap["handle_token"] = dbus.MakeVariant(inId)
 	optMap["writable"] = dbus.MakeVariant(true)
-	optMap["ask"] = dbus.MakeVariant(true)
+	optMap["ask"] = dbus.MakeVariant(false)
 	call := portalObj.Call(
 		"org.freedesktop.portal.OpenURI.OpenURI",
 		0,
