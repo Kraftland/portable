@@ -13,10 +13,6 @@
 # Previously appID.
 sandbox_id = "org.example.App"
 
-# This is a display name of an application. It should only contain ASCII characters and not spaces.
-# Previously friendlyName.
-display_name = "Example"
-
 # This is the state directory of your application, relative to "XDG_DATA_HOME".
 # Previously stateDirectory.
 state_directory = "Portable_Test"
